@@ -46,11 +46,21 @@
       "id": "gimp",
       "version": "3.2.4",
       "category": "2D",
-      "info_url": "https://www.gimp.org/news/2026/04/19/gimp-3-2-4-released/",
+      "info_url": "https://www.gimp.org/news/2026/04/19/gimp-3.2.4-released/",
       "archive_url": "https://github.com/OpenGameStack-Launcher/ogs-frozen-stacks/releases/download/v2.0/gimp-3.2.4-win64.zip",
       "sha256": "1e5ace65d0c853955dc806c75fef1ca9db77c23067cfa515a9ad5b32053d021b",
       "size_bytes": 204646944,
       "executable_path": "bin/gimp.exe"
+    },
+    {
+      "id": "git",
+      "version": "2.56.0.4",
+      "category": "Code",
+      "info_url": "https://github.com/git-for-windows/git/releases/tag/v2.56.0.windows.4",
+      "archive_url": "https://github.com/OpenGameStack-Launcher/ogs-frozen-stacks/releases/download/v3.0/git-2.56.0.4-win64.zip",
+      "sha256": "359d6c99ff158e510f15c9378d740cbd4a2723695206f45a86c8adc596a35531",
+      "size_bytes": 156695669,
+      "executable_path": "git-bash.exe"
     },
     {
       "id": "godot",
@@ -91,6 +101,16 @@
       "sha256": "06bc1a8c0e4338122e37ee1d8557e4c5f8f3cd03d52abe2c759a0a8aac4fbc05",
       "size_bytes": 234071589,
       "executable_path": "bin/krita.exe"
+    },
+    {
+      "id": "vscodium",
+      "version": "1.143.17232",
+      "category": "Code",
+      "info_url": "https://github.com/VSCodium/vscodium/releases/tag/1.143.17232",
+      "archive_url": "https://github.com/OpenGameStack-Launcher/ogs-frozen-stacks/releases/download/v3.0/vscodium-1.143.17232-win64.zip",
+      "sha256": "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d",
+      "size_bytes": 231406156,
+      "executable_path": "VSCodium.exe"
     }
   ]
 }
