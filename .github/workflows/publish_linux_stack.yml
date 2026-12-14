@@ -1,0 +1,70 @@
+name: Publish Linux Frozen Stack
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Target GitHub Release tag (for example, v4.0)"
+        required: false
+        default: "v4.0"
+        type: string
+      dry_run:
+        description: "Stage, smoke-test, and generate catalog artifacts without publishing a GitHub Release"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - "feature/issue-2-*"
+
+permissions:
+  contents: write
+
+jobs:
+  stage-and-publish-linux:
+    name: Stage, Smoke-Test & Publish Linux Stack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stage, smoke-test, and publish Linux bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="${{ inputs.release_tag }}"
+          if [ -z "$RELEASE_TAG" ]; then
+            RELEASE_TAG="v4.0"
+          fi
+          DRY_RUN="${{ inputs.dry_run }}"
+          PUBLISH_FLAG="--publish"
+          if [ "$DRY_RUN" = "true" ]; then
+            PUBLISH_FLAG="--dry-run"
+          fi
+
+          mkdir -p artifacts
+          python3 scripts/stage_linux_release.py \
+            --release-tag "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --work-dir "${{ runner.temp }}/ogs-linux-stage" \
+            --entries-out "artifacts/${RELEASE_TAG}_linux_entries.json" \
+            --notes-out "artifacts/${RELEASE_TAG}_release_notes.md" \
+            --catalog-out "artifacts/repository.preview.json" \
+            "$PUBLISH_FLAG"
+
+          python3 tests/validate_repository.py --path "artifacts/repository.preview.json" --require-platform
+
+      - name: Upload staged catalog artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-release-metadata
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
