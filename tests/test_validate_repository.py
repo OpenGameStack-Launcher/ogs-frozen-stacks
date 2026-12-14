@@ -34,11 +34,16 @@ class TestValidateRepository(unittest.TestCase):
         self.assertEqual(results.failed, 0, f"repository.json validation failed: {results.failures}")
         self.assertGreater(results.passed, 0)
 
-    def test_canonical_repository_json_fails_require_platform_until_migrated(self) -> None:
+    def test_canonical_repository_json_passes_require_platform(self) -> None:
         repo_json = REPO_ROOT / "repository.json"
         results = validate_repository.validate_repository_file(repo_json, require_platform=True)
-        self.assertGreater(results.failed, 0)
-        self.assertTrue(any("missing required 'platform'" in msg for msg in results.failures))
+        self.assertEqual(results.failed, 0, f"repository.json validation failed: {results.failures}")
+        self.assertGreater(results.passed, 0)
+        catalog = json.loads(repo_json.read_text(encoding="utf-8"))
+        tools = catalog["tools"]
+        self.assertEqual(len(tools), 18)
+        self.assertEqual(sum(1 for item in tools if item.get("platform") == "win64"), 11)
+        self.assertEqual(sum(1 for item in tools if item.get("platform") == "linux-x86_64"), 7)
 
     def test_cli_default_exits_zero(self) -> None:
         proc = subprocess.run(
@@ -50,6 +55,33 @@ class TestValidateRepository(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("tests failed: 0", proc.stdout)
+
+    def test_cli_require_platform_exits_zero_and_rejects_omitted_fixture(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(VALIDATOR_SCRIPT), "--require-platform"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("tests failed: 0", proc.stdout)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            legacy_catalog = Path(tmpdir) / "legacy_repo.json"
+            payload = validate_repository._sample_catalog([
+                validate_repository._sample_tool(platform=None),
+            ])
+            legacy_catalog.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            fail_proc = subprocess.run(
+                [sys.executable, str(VALIDATOR_SCRIPT), "--path", str(legacy_catalog), "--require-platform"],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(fail_proc.returncode, 0)
+            self.assertIn("missing required 'platform'", fail_proc.stdout)
 
     def test_cli_self_test_exits_zero(self) -> None:
         proc = subprocess.run(

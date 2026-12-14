@@ -13,9 +13,6 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches:
-      - "feature/issue-2-*"
 
 permissions:
   contents: write
