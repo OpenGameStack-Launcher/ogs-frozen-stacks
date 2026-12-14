@@ -1,1 +1,8 @@
 ogs-frozen-stacks.code-workspace
+.venv/
+.worktrees/
+__pycache__/
+*.pyc
+*.pyo
+issue_body.md
+pr_body.md

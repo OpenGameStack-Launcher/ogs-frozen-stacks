@@ -1,0 +1,22 @@
+# Normalize EOL for all files that Git considers text files.
+* text=auto eol=lf
+
+# Explicit LF line-ending rules for catalog, scripts, CI workflows, and docs
+*.json text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Binary archive and asset extensions
+*.zip binary
+*.gz binary
+*.tgz binary
+*.xz binary
+*.AppImage binary
+*.exe binary
+*.png binary
+*.ico binary
